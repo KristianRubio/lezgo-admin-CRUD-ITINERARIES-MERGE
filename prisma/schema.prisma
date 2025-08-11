@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id                  Int      @id @default(autoincrement())
+  firstname           String
+  lastname            String
+  address             String
+  email               String   @unique
+  password            String
+  email_verified_at   DateTime
+  is_micro            Boolean
+  type                String
+  remember_token      String
+  linkedin_id         String
+  facebook_id         String
+  google_id           String
+  default_course_rate Decimal
+  flat_fee            Decimal
+  min_bid_course      Decimal
+  mdl_ws_token        String
+  mdl_endpoint        String
+  mdl_user_id         String
+  created_at          DateTime @default(now())
+  updated_at          DateTime @default(now())
+}
