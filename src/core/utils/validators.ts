@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-// A generic schema for validating that a request parameter is a numeric string.
-// Useful for endpoints like /items/:id
-export const numericIdParamSchema = z.object({
-  id: z.string().refine((val) => /^\d+$/.test(val), {
-    message: "Parameter 'id' must be a numeric string.",
+// A generic schema for validating that a request parameter is a string ID.
+// Updated for Better Auth which uses string IDs instead of numeric
+export const stringIdParamSchema = z.object({
+  id: z.string().min(1, {
+    message: "Parameter 'id' must be a non-empty string.",
   }),
 });
 
@@ -26,11 +26,19 @@ export const passwordSchema = z.string()
   .max(100, 'Password must be no more than 100 characters long');
 
 // Schema for validating the body of a "create user" request
+// Updated to match Better Auth user model
 export const createUserSchema = z.object({
   email: z.string().email("Invalid email format"),
-  firstname: z.string().min(2, "First name must be at least 2 characters"),
-  lastname: z.string().min(2, "Last name must be at least 2 characters"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  image: z.string().url("Image must be a valid URL").optional(),
+  emailVerified: z.boolean().optional().default(false),
+});
+
+// Keep the old numeric schema for backward compatibility if needed
+export const numericIdParamSchema = z.object({
+  id: z.string().refine((val) => /^\d+$/.test(val), {
+    message: "Parameter 'id' must be a numeric string.",
+  }),
 });
 
 export * from './validators';

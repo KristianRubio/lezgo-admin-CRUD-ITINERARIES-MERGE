@@ -8,16 +8,20 @@ import {
         deleteUser
 } from '../controllers/user.controller';
 
-import { numericIdParamSchema, createUserSchema,  paginationQuerySchema } from '../../core/utils';
+import { stringIdParamSchema, createUserSchema,  paginationQuerySchema } from '../../core/utils';
+import { requireAuth } from '../../core/middleware/auth.middleware';
 
 const userRoutes = new Hono();
 const updateUserSchema = createUserSchema.partial();
 
+// Apply auth middleware to all routes
+userRoutes.use('*', requireAuth);
+
 // Route to get all users
 userRoutes.get('/', zValidator('query', paginationQuerySchema), getUsers);
-userRoutes.get('/:id', zValidator('param', numericIdParamSchema), getUserById);
+userRoutes.get('/:id', zValidator('param', stringIdParamSchema), getUserById);
 userRoutes.post('/', zValidator('json', createUserSchema), createUser);
-userRoutes.patch('/:id', zValidator('param', numericIdParamSchema), zValidator('json', updateUserSchema), updateUser);
-userRoutes.delete('/:id', zValidator('param', numericIdParamSchema), deleteUser);
+userRoutes.patch('/:id', zValidator('param', stringIdParamSchema), zValidator('json', updateUserSchema), updateUser);
+userRoutes.delete('/:id', zValidator('param', stringIdParamSchema), deleteUser);
 
 export default userRoutes;
