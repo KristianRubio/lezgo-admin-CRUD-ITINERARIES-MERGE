@@ -9,8 +9,13 @@ const app = new Hono().basePath('/api');
 // Logging: Log all incoming requests to the console.
 app.use('*', logger());
 
-// CORS: Allow cross-origin requests. You can configure this more strictly for production.
-app.use('*', cors());
+// CORS: Allow cross-origin requests with specific configuration
+app.use('*', cors({
+  origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:3001'],
+  allowHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  credentials: true,
+}));
 
 // API Routes Mount all the routes from the /api/routes folder.
 app.route('/', apiRoutes);
