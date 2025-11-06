@@ -6,33 +6,33 @@ import apiRoutes from '../src/api/routes';
 
 const app = new Hono().basePath('/api');
 
-// Logging: Log all incoming requests to the console.
+// Logging
 app.use('*', logger());
 
-// CORS: Allow cross-origin requests with specific configuration
-app.use('*', cors({
-  origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:3001'],
-  allowHeaders: ['Content-Type', 'Authorization', 'Cookie'],
-  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  credentials: true,
-}));
+// CORS configuration
+app.use(
+  '*',
+  cors({
+    origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:3001'],
+    allowHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    credentials: true,
+  })
+);
 
-// API Routes Mount all the routes from the /api/routes folder.
+// Mount all routes
 app.route('/', apiRoutes);
 
 const rootApp = new Hono();
-rootApp.get('/', (c) => {
-  return c.text('Welcome to the Skills Intelligence API!');
-});
+rootApp.get('/', (c) => c.text('Welcome to the Skills Intelligence API!'));
 
 export default {
-    port: env.PORT,
-    fetch: (req: Request) => {
+  port: env.PORT,
+  fetch: (req: Request) => {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api')) {
       return app.fetch(req);
     }
     return rootApp.fetch(req);
-  }
+  },
 };
-
