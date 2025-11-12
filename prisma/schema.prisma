@@ -1,69 +1,104 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id            String    @id
-  firstName     String?   @db.Text // Added this field
-  lastName      String?   @db.Text // Added this field
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?   @db.Text
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @default(now()) @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  id            String    @id
+  firstName     String?   @db.Text // KEEPING task/user-api field structure
+  lastName      String?   @db.Text // KEEPING task/user-api field structure
+  email         String
+  emailVerified Boolean     @default(false)
+  image         String?     @db.Text
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  itineraries   Itinerary[]   // KEEPING itinerary relation
 
-  @@unique([email])
-  @@map("user")
+  @@unique([email])
+  @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?  @db.Text
-  userAgent String?  @db.Text
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.Text
+  userAgent String?  @db.Text
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
-  @@map("session")
+  @@unique([token])
+  @@map("session")
 }
 
 model Account {
-  id                    String    @id
-  accountId             String    @db.Text
-  providerId            String    @db.Text
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken           String?   @db.Text
-  refreshToken          String?   @db.Text
-  idToken               String?   @db.Text
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?   @db.Text
-  password              String?   @db.Text
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  id                    String    @id
+  accountId             String    @db.Text
+  providerId            String    @db.Text
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  @@map("account")
+  @@map("account")
 }
 
 model Verification {
-  id          String    @id
-  identifier  String    @db.Text
-  value       String    @db.Text
-  expiresAt   DateTime
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @default(now()) @updatedAt
+  id          String    @id
+  identifier  String    @db.Text
+  value       String    @db.Text
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
 
-  @@map("verification")
+  @@map("verification")
+}
+
+// -----------------------------
+// NEW MODELS FOR ITINERARIES
+// -----------------------------
+
+model Itinerary {
+  id         String    @id @default(cuid())
+  title      String
+  totalCost  Float?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  days       Day[]
+}
+
+model Day {
+  id          String     @id @default(cuid())
+  itineraryId String
+  itinerary   Itinerary  @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  locations   Location[]
+}
+
+model Location {
+  id           String   @id @default(cuid())
+  dayId        String
+  day          Day      @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  locationName String
+  latitude     Float?
+  longitude    Float?
+  cost         Float
+  notes        String?
+  images       Json?    // store image URLs as JSON array (MySQL safe)
 }
